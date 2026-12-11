@@ -1,0 +1,7 @@
+case,username,password,expected
+Thanh cong,standard_user,secret_sauce,SUCCESS
+Sai username,wrong_user,secret_sauce,do not match
+Sai password,standard_user,wrong_pass,do not match
+Username rong,,secret_sauce,Username is required
+Password rong,standard_user,,Password is required
+Bi khoa,locked_out_user,secret_sauce,locked out

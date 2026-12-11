@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="testng-lab5" parallel="none" thread-count="1">
+    <listeners><listener class-name="com.example.selenium.lab6.ExtentListener"/></listeners>
+    <test name="all"><classes>
+        <class name="com.example.selenium.lab5.LocatorPracticeTest"/>
+        <class name="com.example.selenium.lab5.AddRemoveTest"/>
+        <class name="com.example.selenium.lab5.LoginTestNG"/>
+    </classes></test>
+</suite>
