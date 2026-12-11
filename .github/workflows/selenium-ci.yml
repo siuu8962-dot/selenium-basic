@@ -2,9 +2,9 @@ name: Selenium CI - SauceDemo
 
 on:
   push:
-    branches: [main]
+    branches: [main, test-fail-report]
   pull_request:
-    branches: [main]
+    branches: [main, test-fail-report]
   workflow_dispatch:
     inputs:
       group:
@@ -38,7 +38,7 @@ jobs:
         env:
           GROUP: ${{ inputs.group || 'all' }}
         run: |
-          ARGS="-Dheadless=true -Dbrowser=${{ matrix.browser }} -Dsuite=testng-parallel-classes.xml"
+          ARGS="-Dheadless=true -Dbrowser=${{ matrix.browser }} -Dsuite=testng-report.xml"
           if [ "$GROUP" != "all" ]; then ARGS="$ARGS -Dgroups=$GROUP"; fi
           mvn -B test $ARGS
 
