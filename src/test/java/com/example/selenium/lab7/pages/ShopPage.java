@@ -14,9 +14,9 @@ public class ShopPage extends BasePage {
         return this;
     }
 
-    public ShopPage add(String slug)    { click(test("add-to-cart-" + slug)); return this; }
-    public ShopPage remove(String slug) { click(test("remove-" + slug)); return this; }
-    public ShopPage openCart()          { click(test("shopping-cart-link")); return this; }
+    public ShopPage add(String slug)    { click(test("add-to-cart-" + slug)); wait.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(test("remove-" + slug))); return this; }
+    public ShopPage remove(String slug) { click(test("remove-" + slug)); wait.until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(test("add-to-cart-" + slug))); return this; }
+    public ShopPage openCart()          { click(test("shopping-cart-link")); wait.until(org.openqa.selenium.support.ui.ExpectedConditions.urlContains("cart.html")); return this; }
 
     public ShopPage checkout(String first, String last, String zip) {
         click(test("checkout"));

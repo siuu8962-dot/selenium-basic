@@ -1,33 +1,70 @@
-name: Selenium CI
+name: Selenium CI - SauceDemo
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Nhom test can chay
+        type: choice
+        options: [all, smoke, regression]
+        default: all
+
+permissions:
+  contents: read
 
 jobs:
   test:
+    name: Test (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
     steps:
-      - name: Lay ma nguon
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Cai JDK 17 va cache Maven
-        uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
 
       - name: Chay test
-        run: mvn -B test -Dheadless=true
+        env:
+          GROUP: ${{ inputs.group || 'all' }}
+        run: |
+          ARGS="-Dheadless=true -Dbrowser=${{ matrix.browser }} -Dsuite=testng-parallel-classes.xml"
+          if [ "$GROUP" != "all" ]; then ARGS="$ARGS -Dgroups=$GROUP"; fi
+          mvn -B test $ARGS
 
-      - name: Upload report
+      - name: Upload TestNG va Extent report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
+          name: report-${{ matrix.browser }}
           path: |
             target/surefire-reports/
             target/extent/
+          retention-days: 7
+
+      - name: Thong bao PASS
+        if: success()
+        run: echo "PASS - ${{ matrix.browser }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Thong bao FAIL
+        if: failure()
+        run: echo "FAIL - ${{ matrix.browser }}, tai artifact report-${{ matrix.browser }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  notify:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tong ket
+        run: |
+          echo "Ket qua: ${{ needs.test.result }} | Nguoi day code: ${{ github.actor }}" | tee -a "$GITHUB_STEP_SUMMARY"
