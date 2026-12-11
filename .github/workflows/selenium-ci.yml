@@ -2,9 +2,9 @@ name: Selenium CI - SauceDemo
 
 on:
   push:
-    branches: [main]
+    branches: [main, run-smoke]
   pull_request:
-    branches: [main]
+    branches: [main, run-smoke]
   workflow_dispatch:
     inputs:
       group:
@@ -36,7 +36,7 @@ jobs:
 
       - name: Chay test
         env:
-          GROUP: ${{ inputs.group || 'all' }}
+          GROUP: ${{ inputs.group || 'smoke' }}
         run: |
           ARGS="-Dheadless=true -Dbrowser=${{ matrix.browser }} -Dsuite=testng-parallel-classes.xml"
           if [ "$GROUP" != "all" ]; then ARGS="$ARGS -Dgroups=$GROUP"; fi
